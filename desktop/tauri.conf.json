@@ -1,0 +1,8 @@
+{
+ "productName":"IRUDI Studio",
+ "version":"1.0.0",
+ "identifier":"com.irudi.studio",
+ "build":{"frontendDist":"../web"},
+ "app":{"withGlobalTauri":true,"windows":[{"title":"IRUDI Studio","width":1300,"height":840,"minWidth":960,"minHeight":640,"maximized":true,"dragDropEnabled":false}],"security":{"csp":null}},
+ "bundle":{"active":false,"icon":["icons/icon.ico","icons/icon.png"]}
+}

@@ -1,0 +1,18 @@
+[package]
+name = "irudi-studio"
+version = "1.0.0"
+edition = "2021"
+[build-dependencies]
+tauri-build = "2"
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+rfd = "0.15"
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+tempfile = "3"
+[profile.dev]
+debug=0
+incremental=false
+[profile.release]
+opt-level=1
+strip=true
