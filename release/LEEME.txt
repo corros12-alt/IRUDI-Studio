@@ -1,0 +1,349 @@
+IRUDI STUDIO 1.0.0 | Windows 11 de 64 bits
+Aplicación de escritorio con Tauri, Rust, WebView2 y WebAssembly.
+
+INSTALACIÓN
+Ejecuta IRUDI-Studio-1.0-Windows-x64.exe. La instalación es para el usuario
+actual. Se crean accesos en el escritorio y el menú Inicio y se registra
+la extensión .irudi. Si existe otra aplicación predeterminada, se conserva.
+Para desinstalar usa Configuración > Aplicaciones > Aplicaciones instaladas.
+No se eliminan tus proyectos ni las copias de recuperación.
+
+VERSIÓN SIN INSTALADOR
+Extrae todos los archivos de la carpeta. Conserva WebView2Loader.dll junto
+a IRUDI-Studio.exe. Esta modalidad no registra extensiones ni accesos directos.
+Los ajustes y las copias locales se guardan en la cuenta de Windows.
+
+Ambas variantes requieren Microsoft Edge WebView2 Runtime x64.
+Si falta, usa el instalador oficial de Microsoft:
+https://developer.microsoft.com/microsoft-edge/webview2/
+El programa y el instalador no tienen firma digital de editor.
+Esta compilación se generó en Linux para Windows. Falta la validación en
+un PC con Windows. Usa copias de tus proyectos para las primeras pruebas.
+
+TRABAJO
+Abre una imagen, arrastra archivos a la ventana o abre un .irudi. Puedes
+arrastrar varios documentos. La asociación inicia una ventana independiente.
+Ctrl+S abre Guardar como para que elijas la carpeta y confirmes el nombre.
+Elige .irudi para mantener capas y objetos. Exportar genera PNG, JPG o WebP.
+Las preferencias se conservan en el perfil local de WebView2.
+Las copias de recuperación automáticas se escriben en disco en
+%LOCALAPPDATA%\com.irudi.studio\Recuperacion
+En Inicio puedes recuperarlas o eliminar una copia. Se guardan con un
+identificador y un archivo de información .json. La versión instalada
+no importa automáticamente el historial ni preferencias de Chrome o Edge.
+Desde 0.9 guarda tus proyectos .irudi y ábrelos aquí.
+
+La versión web incluida en el paquete de código fuente sigue funcionando
+con descargas y almacenamiento del navegador. Las referencias siguientes a
+la apertura del HTML o a la recuperación en el navegador solo se aplican
+a esa variante. En escritorio se usan el ejecutable y los diálogos de Windows.
+
+IRUDI STUDIO 0.9 | Entorno de trabajo
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge de escritorio.
+editor.html es una plantilla de desarrollo. No hace falta instalar Rust.
+Las herramientas funcionan localmente. Trabaja sobre copias de tus originales.
+
+PESTAÑAS
+Nuevo y Abrir crean pestañas. Importar capa añade una imagen al documento
+actual. Cada pestaña conserva capas, selección, historial, zoom y posición.
+El punto indica cambios durante la sesión. Guardar o Ctrl+S descarga una
+copia independiente en .irudi. El navegador no confirma al editor si el
+archivo se escribió en disco, por lo que puede mantenerse el aviso al salir.
+
+INICIO Y RECUPERACIÓN
+Inicio muestra las copias recientes de este navegador. La copia local está
+activa por defecto. Se comprueba cada 15 segundos y al cambiar de pestaña.
+Busca "Copia local" y la hora en el pie. Si se cierra la ventana antes de
+terminar la copia, los últimos cambios podrían perderse. Se conservan las
+capas y las guías, pero no la selección ni el historial de deshacer.
+La recuperación depende del almacenamiento local disponible en el perfil
+del navegador. Puede quedar inaccesible al cambiar de navegador, ubicación,
+perfil o modo privado, o si se borran los datos. Mantén una copia .irudi
+en disco. Para eliminar una copia local cierra la pestaña del proyecto y
+pulsa la × de su entrada en Inicio. Puedes desactivar los guardados
+periódicos en Preferencias. Guardar también actualiza la copia local.
+
+REGLAS Y GUÍAS
+Arrastra desde la regla superior para situar una guía horizontal o desde la
+izquierda para una vertical. Vista > Gestionar guías permite indicar píxeles
+exactos o eliminarlas. Las guías se guardan en coordenadas absolutas.
+Activa la cuadrícula en Vista. Ajusta color y separación en Preferencias.
+A zoom reducido se ocultan cuadrículas de menos de 4 píxeles en pantalla.
+El imán aproxima bordes y centro de las capas al moverlas, y puntos de
+dibujo y selección a las guías o cuadrícula. Mantén Mayús para ignorarlo.
+La cuadrícula, las reglas y las guías no se exportan como píxeles.
+
+PANELES
+Arrastra el borde izquierdo del panel derecho para modificar su ancho.
+Arrastra los títulos de los paneles para ordenarlos. En Navegador usa el
+deslizador de zoom y pulsa o arrastra sobre la miniatura para centrar la
+vista. F4 oculta o muestra los paneles. Alt+0 encaja la imagen.
+Preferencias > Restablecer devuelve los controles y el orden inicial.
+
+EXPORTAR
+Exportar crea una imagen plana del documento activo. PNG conserva la
+transparencia sin pérdida. JPG usa fondo blanco. WebP conserva transparencia.
+JPG y WebP permiten elegir calidad entre 1 y 100. Para volver a editar las
+capas utiliza Guardar. Cada pestaña consume memoria adicional, especialmente
+con fotos grandes o un historial largo.
+
+DESARROLLO
+entorno.js contiene la gestión de documentos, IndexedDB y el espacio de trabajo.
+Esta versión reutiliza el motor WebAssembly de la 0.8. Para recompilar desde
+las fuentes ejecuta generar.py con Python y Rust configurado para wasm32.
+IRUDI STUDIO 0.8 | Texto y objetos vectoriales
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge de escritorio.
+editor.html es la plantilla de desarrollo. No hace falta instalar Rust.
+Guarda el proyecto en .irudi para seguir editando. Exportar PNG genera una
+imagen plana. Usa 0.8 para editar proyectos de esta versión.
+
+PRUEBA RÁPIDA
+1. Crea un documento y elige el color frontal en la barra izquierda.
+2. Pulsa T y haz clic en el lienzo. Escribe el título. Puedes usar varias líneas.
+3. Ajusta la tipografía, tamaño, espaciado, interlineado y alineación. Los
+   textos se alinean respecto al punto elegido. Usa Aplicar para confirmar.
+4. Pulsa Q, elige una forma en la barra superior y arrastra en el lienzo.
+5. Cada objeto ocupa su propia capa. V mueve la capa activa. Para cambiar
+   su aspecto, selecciona su fila y pulsa Editar objeto o haz doble clic en
+   su nombre. Para renombrarla usa Capa > Renombrar.
+6. Guarda y vuelve a abrir el proyecto para seguir trabajando.
+
+TEXTO
+Elige una fuente de las sugerencias o escribe el nombre de una instalada
+en tu equipo. El navegador usa una alternativa si no la encuentra. No se
+incrustan archivos de fuentes. En otro PC conviene instalar las mismas.
+El texto de versiones anteriores ya se guardó como píxeles y no se convierte
+automáticamente. En la vista previa puedes desplazarte por el panel derecho
+para acceder al relleno y al contorno.
+
+FORMAS Y PLUMA
+Q ofrece rectángulo, cuadrado, elipse, círculo, polígono, estrella, línea
+y flecha. Las líneas y flechas siguen la dirección del arrastre.
+P activa la pluma. Clic para un punto recto. Arrastra para crear tiradores
+simétricos. Retroceso quita el último nodo, Esc cancela e Intro termina.
+Usa Cerrar trazado para unir los extremos. Para editar, elige un nodo y
+cambia su posición local o el desplazamiento del tirador. Los valores
+se expresan respecto al centro original del trazado, antes de girar o escalar.
+
+SVG
+Usa Objeto > Importar SVG. Admite SVG estáticos autónomos de hasta seis
+millones de caracteres, sin scripts, animaciones, imágenes ni vínculos
+externos. El archivo se guarda como un objeto único. Permite posición,
+rotación y ancho proporcional, sin edición de sus nodos internos.
+Abrir o Importar capa son las vías de importación de píxeles.
+
+EDICIÓN
+Los objetos nativos se vuelven a dibujar al cambiar las dimensiones de la
+imagen. Transformación libre modifica el objeto completo, aunque haya una
+selección. Las máscaras de capa permanecen independientes del objeto.
+Para pintar o filtrar, duplica la capa con Ctrl+J y usa Objeto > Rasterizar
+objeto. Conserva la original oculta para poder modificarla después.
+Combinar y acoplar también convierten los objetos en píxeles.
+El límite sigue siendo 10 megapíxeles por lienzo y 32 megapíxeles sumando capas.
+
+CÓDIGO
+vectores.js contiene el editor y el dibujo mediante Canvas. src/lib.rs
+calcula los vértices de polígonos y estrellas en Rust/WebAssembly.
+generar.py incluye estos módulos en el archivo HTML autónomo.
+IRUDI STUDIO 0.7 | Galería de filtros
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge con doble clic.
+editor.html es la plantilla de desarrollo. No hace falta instalar Rust.
+
+1. Abre una foto y selecciona una capa visible de píxeles, sin bloquear.
+2. Si quieres modificar solo una zona, selecciónala antes de abrir la galería.
+3. En Filtros > Galería de filtros elige una miniatura. El desplegable
+   permite limitar la lista a una familia. Las miniaturas usan un recorte
+   central reducido. Comprueba el efecto en la vista previa grande.
+4. Ajusta los parámetros. Intensidad al 0 % recupera el original.
+   Dividir permite comparar el antes a la izquierda y el después a la derecha.
+5. Con Trabajar en una copia se crea una capa encima y se oculta la original.
+   Si se supera el límite de memoria del documento, esta opción se desactiva.
+6. Pulsa Aplicar. Ctrl+Z deshace la operación. Guarda el proyecto en .irudi.
+
+La vista previa se calcula a resolución completa sobre los píxeles de la capa
+activa. No incluye las otras capas, máscaras, efectos ni ajustes de color.
+Estos se vuelven a mostrar al cerrar la galería. El filtro queda incorporado
+a los píxeles. No se guarda como un ajuste de parámetros editables.
+El cálculo se ejecuta en segundo plano. Algunas fotos grandes y los filtros
+de mediana o pintura pueden tardar más. Cancelar descarta la vista previa.
+
+23 FILTROS EN OCHO FAMILIAS
+Desenfoque: gaussiano aproximado por tres pasadas de caja, movimiento,
+radial de tipo zoom y de caja.
+Enfoque: enfocar y máscara de enfoque.
+Ruido: añadir ruido, reducir ruido y mediana.
+Distorsión: ondas, remolino y esferizar.
+Pixelización: mosaico y cristalización.
+Estilización: relieve, detectar bordes y solarización.
+Artísticos: boceto, pintura y semitono.
+Fotográficos: viñeteado, grano cinematográfico y aberración cromática.
+
+DESARROLLO
+src/filtros.rs contiene los algoritmos y filtros.js la galería y el worker.
+La compilación con generar.py incluye ambos en el HTML autónomo.
+IRUDI STUDIO 0.6 | Ajustes fotográficos
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge con doble clic.
+editor.html es una plantilla de desarrollo. No hace falta instalar Rust.
+Guarda una copia en formato .irudi para mantener los ajustes editables.
+Exportar PNG guarda el resultado visible. Las versiones anteriores no
+interpretan las capas de ajuste de la versión 0.6.
+
+PRUEBA EN UN MINUTO
+1. Abre una foto. Pulsa + Ajuste fotográfico en el panel derecho.
+2. En Luz y gamma prueba Sombras +20 y Altas luces −15.
+3. En Curvas RGB pulsa sobre la línea y arrastra el punto.
+4. Pulsa Dividir. A la izquierda verás el resultado sin este ajuste y a la
+   derecha el resultado con él. Mueve el deslizador para comparar.
+5. Pulsa Crear capa. Regula su opacidad o apágala con el círculo.
+6. Selecciona la capa ◐ y pulsa Editar para volver a sus parámetros.
+
+CONTROLES
+Luz y gamma incluye exposición relativa en valores RGB, gamma, sombras y
+altas luces. El cálculo se realiza en 8 bits por canal, sin procesado RAW.
+Niveles regula los límites de entrada y salida. Doble clic en un deslizador
+del ajuste para devolverlo a su valor inicial.
+Curvas admite un canal general y tres canales individuales. El eje horizontal
+representa la entrada y el vertical la salida. Los puntos se conectan por
+segmentos rectos. Clic derecho para eliminar un punto interior.
+Equilibrio y temperatura modifica el balance relativo de los canales.
+La temperatura usa una escala cálida/fría, no grados Kelvin.
+Tono y saturación permite editar todos los colores o seis gamas por separado.
+Posterización reduce los niveles por canal. En 256 se desactiva.
+Umbral crea una imagen en blanco y negro. En 0 se desactiva.
+El histograma cuenta los píxeles visibles con escala vertical logarítmica.
+El panel Histograma RGB también funciona fuera del diálogo de ajustes.
+
+CAPAS Y MÁSCARAS
+Una capa de ajuste nueva se coloca arriba y afecta a todas las capas inferiores.
+Si hay una selección al crearla, se convierte en máscara. Usa B y E en la
+máscara para revelar u ocultar el efecto. Arrastra para cambiar el orden.
+Para editar el ajuste, la capa debe estar visible y desbloqueada.
+No se puede pintar directamente en esta capa ni aplicarle estilos de píxeles.
+El historial se limita según las dimensiones de la imagen. Se mantienen los
+límites de 10 megapíxeles por lienzo y 32 megapíxeles sumando capas.
+Cada ajuste cuenta como una capa y las imágenes grandes pueden tardar más
+en actualizar la previsualización.
+
+GUÍA DE VERSIONES ANTERIORES
+IRUDI STUDIO 0.5 | Capas y efectos
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge con doble clic.
+No abras editor.html, que es la plantilla de desarrollo. No hace falta instalar Rust.
+Usa copias de tus proyectos. Guarda en .irudi para seguir editando o exporta a PNG.
+
+PRUEBA RÁPIDA
+1. Abre una foto y pulsa Ctrl+J. Oculta la capa inferior con el círculo.
+2. Pulsa O y arrastra para marcar una elipse. Pulsa Máscara en el panel Capas.
+3. E oculta y B recupera. Pulsa Salir o la miniatura de imagen al terminar.
+4. Abre ƒx Estilos, activa Contorno y Sombra paralela y pulsa Aplicar.
+5. Guarda el proyecto y vuelve a abrirlo para continuar.
+
+MÁSCARAS
+Sin selección, la máscara empieza mostrando toda la capa. Con selección,
+muestra solo esa zona. La miniatura derecha activa la máscara. Usa tamaño,
+opacidad y flujo para retocarla. El menú Máscara permite invertirla, eliminarla
+o aplicarla definitivamente. Mover y transformar una capa actúa sobre los
+píxeles con la máscara fija. Las operaciones de Imagen afectan a ambas.
+
+CAPAS
++ Grupo crea una carpeta a partir de la capa activa. Para añadir otra capa,
+selecciónala y elige esa carpeta en el desplegable. Sin grupo la extrae.
+Las carpetas tienen un solo nivel. Pulsa su nombre para plegar y el círculo
+para ocultar. La carpeta desaparece al quitarle la última capa.
+Arrastra una fila sobre otra para adoptar su posición y grupo. Bloquear protege
+píxeles, ajustes y estilos. No impide reordenar ni transformar todo el documento.
+
+ESTILOS
+ƒx permite combinar sombra, resplandores, contorno, bisel y superposiciones.
+La vista previa se muestra en el lienzo. Los estilos comparten intensidad.
+Difuminado regula sombras y resplandores. Grosor regula contorno y bisel.
+Para ver los efectos de borde, usa una capa con zonas transparentes.
+Los estilos se calculan con Canvas y las fusiones en Rust/WebAssembly.
+
+Capa > Combinar hacia abajo rasteriza la pareja sobre transparencia. Si usa
+modos que dependen de capas inferiores, el aspecto puede cambiar. Acoplar
+imagen conserva el aspecto visible y descarta las capas ocultas tras confirmar.
+Ctrl+Z permite volver atrás durante la sesión. Guarda una copia editable antes.
+Las fotos grandes con varios estilos pueden ralentizar el editor.
+
+GUÍA DE HERRAMIENTAS ANTERIORES
+IRUDI STUDIO 0.4 | Retoque
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge.
+El archivo editor.html es una plantilla de desarrollo.
+
+B Pincel · E Borrador · S Tampón de clonar · J Pincel corrector
+G Bote de pintura · D Degradado · U Desenfoque
+R Sobreexponer (aclarar) · F Subexponer (oscurecer)
+
+Prueba con una fotografía. Duplica la capa con Ctrl+J y selecciona la copia.
+Para S y J haz Alt + clic en la zona de origen y pinta en el destino.
+La muestra se toma de la capa activa al iniciar cada trazo. Cada trazo vuelve
+al mismo origen. El corrector combina el detalle de la muestra con el tono
+local del destino. Evita las zonas transparentes y los bordes de alto contraste.
+El desenfoque y la exposición también trabajan sobre la propia capa.
+Si hay una selección solo se modifican los píxeles de su interior.
+
+El círculo indica el diámetro. La dureza controla el borde. El flujo acumula
+pintura durante el trazo. La opacidad limita la intensidad de cada trazo,
+incluidos el relleno y el degradado. Para el bote ajusta la tolerancia de
+colores contiguos. Para el degradado selecciona el color inicial en Color
+y el final en la barra superior. Arrastra para indicar dirección o radio.
+Editar color permite introducir valores RGB, HSV o un HEX de seis dígitos.
+
+Despliega Historial y pulsa una entrada para recuperar ese estado.
+La operación más reciente aparece arriba. Editar tras retroceder descarta
+los estados posteriores. El historial es temporal y conserva hasta 25 pasos
+según el tamaño. Guarda a menudo. Las fotos grandes pueden ralentizar el retoque.
+
+IRUDI Studio 0.4 | Prototipo local
+Descomprime el ZIP y abre IRUDI-Studio.html en Chrome o Edge. No necesita conexión ni servidor.
+editor.html es la plantilla de desarrollo, no el programa compilado.
+
+Abrir reemplaza el documento. Importar capa añade una imagen ajustada al lienzo.
+B pincel, E borrador, V mover capa, H desplazar vista, T texto rasterizado,
+I cuentagotas. Rueda para zoom. El selector inferior izquierdo cambia el color.
+Selecciona una capa para ajustar brillo, contraste, saturación, opacidad y fusión.
+Ctrl+Z deshace, Ctrl+Y rehace. El historial es limitado y se pierde al salir.
+Ctrl+S descarga una copia .irudi con capas y ajustes. Comprueba la descarga
+antes de cerrar. La alerta al cerrar puede aparecer incluso tras descargar.
+Exportar PNG guarda la composición visible sin capas.
+
+Límites: 10 megapíxeles por lienzo y 32 megapíxeles sumando capas.
+Mover recorta al soltar lo que queda fuera del lienzo. Los trazos cambian
+los píxeles de la capa. Trabaja sobre copias. Sin PSD, CMYK ni perfiles ICC.
+El motor Rust compone y ajusta píxeles. La interfaz, herramientas de dibujo
+y entrada/salida usan JavaScript y Canvas.
+
+Reconstrucción desde esta carpeta con Rust estable (rustup) y Python 3:
+rustup target add wasm32-unknown-unknown
+cargo test
+python generar.py
+
+Novedades de la versión 0.2
+Archivo > Nuevo permite definir dimensiones y transparencia.
+Capa > Duplicar (Ctrl+J) conserva los ajustes y los píxeles.
+F4 oculta o muestra los paneles y encaja el lienzo.
+Alt+0 encaja el documento y Alt+1 muestra el tamaño real.
+Pulsa los títulos Color, Ajustes de capa y Capas para plegar los paneles.
+Los proyectos de la 0.1 se abren desde Archivo > Abrir.
+
+IRUDI 0.3 | Selección y transformación
+Abre IRUDI-Studio.html, no editor.html. Usa Chrome o Edge en el ordenador.
+M marco rectangular, O elíptico, L lazo, W varita, C recorte.
+Arrastra para crear una selección. La zona oscura queda fuera.
+La varita compara píxeles contiguos de la capa activa antes de los ajustes.
+Aumenta la tolerancia (0–255) si quedan bordes sin seleccionar.
+Ctrl+A selecciona todo. Ctrl+D o Esc quita la selección.
+C y arrastrar, después Intro, recorta todas las capas al rectángulo.
+Ctrl+C, Ctrl+X y Ctrl+V usan el portapapeles interno de IRUDI.
+Se copian píxeles de la capa activa sin ajustes. Pegar crea otra capa.
+Supr borra los píxeles seleccionados o toda la capa si no hay selección.
+El pincel y el borrador respetan la selección. V mueve la capa completa.
+
+Edición > Transformación libre o Alt+T permite escalar, girar y desplazar
+la selección de la capa activa o toda la capa. Ctrl+T puede abrir otra
+pestaña por configuración del navegador. La vista previa muestra solo
+la capa activa. Arrastra en ella o escribe desplazamientos en píxeles.
+Imagen gira o voltea todo el documento. Capa actúa sobre la capa activa
+o la selección. Tamaño de imagen escala. Tamaño de lienzo centra y recorta
+o añade transparencia. Ctrl+Z permite recuperar las dimensiones anteriores.
+Las selecciones, el historial y el portapapeles no se guardan en .irudi.
