@@ -1,0 +1,133 @@
+<!doctype html><html lang="es"><meta charset=utf-8><title>IRUDI Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16171a;color:#ddd;font:13px system-ui;--a:#a5e5cd}header,nav,footer,.row{display:flex;align-items:center;gap:8px}header,nav,footer,aside,section{background:#242529;padding:9px 14px}header{height:54px;border-bottom:1px solid #111}b{letter-spacing:2px;color:var(--a)}strong{margin-right:24px}button,select,input{font:inherit;color:inherit;accent-color:var(--a);cursor:pointer}button,select{background:#323338;border:1px solid #414248;border-radius:5px;padding:6px 10px}button:hover,.on{background:#41554f;color:var(--a)}button:disabled{opacity:.35}header > button:last-child{background:var(--a);color:#152723}nav{height:48px;background:#202125}main{display:grid;grid-template-columns:58px 1fr 264px;height:calc(100vh - 134px)}aside{padding:9px;overflow:auto}aside button{display:block;width:40px;height:40px;font-size:21px;margin-bottom:7px;padding:0}section{overflow:auto}article{position:relative;overflow:hidden;touch-action:none}canvas{position:absolute;box-shadow:0 6px 30px #0007;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/20px 20px;cursor:crosshair}h3{font-size:13px;border-bottom:1px solid #414248;padding-bottom:10px}label{display:block;margin:12px 0}section input{display:block;width:100%;margin:7px 0}output{float:right;color:var(--a)}footer{height:32px;color:#acafb8;font-size:12px}.push{margin-left:auto}.layer{display:flex;gap:4px;margin:6px 0}.layer button:last-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input[type=color]{width:40px;height:34px;background:none;border:0}small{color:#aaa}nav input{width:95px}
+UI_CSS
+</style>
+<header><strong><svg width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#a5e5cd"/><path d="M6 6h4v14H6zm7 0h8l-5 7 5 7h-5l-4-7 5-7" fill="#18332b"/></svg><b>IRUDI</b> Studio</strong><div id=menus></div><input hidden type=file id=abrir accept="image/*,.irudi"><input hidden type=file id=agregar accept="image/*"><button class=push onclick="guardar()" title="Guardar proyecto (Ctrl+S)">Guardar</button><button onclick="exportar()">Exportar…</button></header>
+<dialog id=crear><form id=formulario><h2>Nuevo documento</h2><label>Formato<select id=plantilla><option>1600 × 1000</option><option>1920 × 1080</option><option>1080 × 1080</option><option>1080 × 1920</option><option>2480 × 3508</option></select></label><div class=row><label>Ancho (px)<input id=ancho type=number min=1 max=10000 required value=1600></label><label>Alto (px)<input id=alto type=number min=1 max=10000 required value=1000></label></div><label><input id=trans type=checkbox> Fondo transparente</label><div class=row><button type=button onclick="crear.close()">Cancelar</button><button class="push on">Crear documento</button></div></form></dialog>
+<nav><button id=undo onclick="paso(atras,adelante)" title="Deshacer (Ctrl+Z)">↶</button><button id=redo onclick="paso(adelante,atras)" title="Rehacer (Ctrl+Y)">↷</button><span id=nombre></span> <select id=formaTipo hidden aria-label="Forma"></select><button hidden id=cerrarPluma onclick="finPluma()">Terminar</button><button id=propObjeto hidden onclick="editarObjeto()">Editar objeto</button><span id=medida>Tamaño <input type=range id=tam min=1 max=300 value=28 oninput="px.textContent=value+' px'"><span id=px>28 px</span></span><button id=config onclick="opciones.open=true;opciones.scrollIntoView({block:'nearest'})">Pincel</button><select id=tipoGrad hidden><option>Lineal</option><option>Radial</option></select><input id=fondoGrad type=color value="#262242" hidden title="Color final"><span id=toler hidden>Tolerancia <input id=tol type=number min=0 max=255 value=24></span><button hidden id=cortarVista onclick="recortar()">Aplicar recorte</button><button id=quitar hidden onclick="marcar(null)">Deseleccionar</button><span id=ayuda></span><button class=push onclick="zoom(.8)">−</button><span id=por></span><button onclick="zoom(1.25)">+</button><button onclick="fit()">Encajar</button></nav>
+<div id=franja><button onclick="inicioEstudio()">Inicio</button><div id=pestanas></div><button title="Nuevo documento" onclick="crear.showModal()">＋</button><button onclick="preferencias()">Preferencias</button></div><main><aside id=barra></aside><article id=zona><canvas id=out></canvas><canvas id=velo></canvas><canvas id=reglasVista></canvas><div id=arrastrePanel title="Ajustar ancho"></div></article>
+<section id=lateral><details id=navegador open><summary>Navegador</summary><canvas id=mapaVista width=240 height=98></canvas><div class=row><input aria-label="Zoom" id=zoomVista type=range min=-5 max=4 step=.01><button onclick="zoom(1/z)">100 %</button></div></details><div class="fotoBtns"><button onclick="abrirFoto(false)">+ Ajuste fotográfico</button><button id=editarFoto onclick="abrirFoto(true)">Editar</button></div><details id=panelHist><summary>Histograma RGB</summary><canvas id=grafHist width=256 height=82></canvas></details><details open><summary>Color</summary><div id=muestras></div><button id=editorColor onclick="elegir()">Editar color · RGB / HSV / HEX</button></details>
+<details open id=opciones><summary>Pincel</summary><div id=reglas></div></details>
+<details id=registro><summary>Historial</summary><div id=historial></div></details><details><summary>Ajustes de capa</summary><div id=ajustes></div><button onclick="cambiar({l:0,c:0,s:0})">Restablecer ajustes</button>
+</details><details open><summary>Capas</summary><select id=modo onchange="cambiar({m:+this.value})"><option value=0>Normal</option><option value=1>Multiplicar</option><option value=2>Trama</option></select>
+<div class="acciones"><button id=candado onclick="bloquear()">Bloquear</button><button onclick="mascaraCapa()">Máscara</button><button onclick="estilos()">ƒx Estilos</button></div><div id=alpha></div><div class=row><button title="Añadir" onclick="add()">＋</button><button title="Subir" onclick="orden(1)">↑</button><button title="Bajar" onclick="orden(-1)">↓</button><button onclick="eliminar()">Eliminar</button></div><div class=acciones><select id=carpeta onchange="agrupar(this.value)" title="Asignar a carpeta"></select><button onclick="nuevaCarpeta()">+ Grupo</button></div><div id=estadoMask hidden>B revela · E oculta <button onclick="editMask=false;ui()">Salir</button></div><div id=lista></div><small>Doble clic para renombrar</small></details></section></main>
+<footer><span id=estadoLocal></span><span id=doc></span><span id=estado></span><span class=push>IRUDI Studio · 1.0</span></footer>
+<script>
+const moduloIrudi=new WebAssembly.Module(Uint8Array.from(atob('WASM_DATA'),x=>x.charCodeAt(0)));const R=new WebAssembly.Instance(moduloIrudi).exports;
+let W,H,L,i,z,X,Y,accion,dirty=false,titulo,tool,atras=[],adelante=[];
+const ctx=out.getContext('2d'),actual=()=>L[i],botones={},inputs={};
+for(const [k,g,n] of [['v','✥','Mover capa'],['m','','Marco rectangular'],['o','','Marco elíptico'],['l','','Lazo libre'],['w','','Varita mágica'],['c','','Recortar'],['b','✎','Pincel'],['e','▱','Borrador'],['s','','Tampón de clonar'],['j','','Pincel corrector'],['g','','Bote de pintura'],['d','','Degradado'],['u','','Desenfoque'],['r','','Sobreexponer'],['f','','Subexponer'],['t','T','Texto'],['q','','Formas'],['p','','Pluma Bézier'],['i','◉','Cuentagotas'],['h','✋','Desplazar vista']]){
+ let b=document.createElement('button');b.textContent=g;b.title=n+' ('+k.toUpperCase()+')';barra.append(b);botones[k]=b;
+ b.onclick=()=>{seleccion(k);tool=k;nombre.textContent=n;for(let a of Object.values(botones))a.classList.toggle('on',a===b);out.style.cursor=k==='h'?'grab':k==='v'?'move':'crosshair'}
+}
+barra.insertAdjacentHTML('beforeend','<input type=color id=color value="#ff643c" title="Color frontal">');
+
+for(let [k,n] of Object.entries({l:'Brillo',c:'Contraste',s:'Saturación',a:'Opacidad'})){
+ let lab=document.createElement('label');lab.innerHTML=n+'<output></output><input type=range min="'+(k==='a'?0:-100)+'" max=100>';(k==='a'?alpha:ajustes).append(lab);
+ let r=inputs[k]=lab.lastChild;r.onchange=()=>r.editando=false;r.oninput=()=>{if(!r.editando){recordar(n);r.editando=true}L[i]={...actual(),[k]:+r.value};pintar();lab.firstElementChild.textContent=r.value+'%'}
+}
+function plano(n){let p=document.createElement('canvas');p.width=W;p.height=H;return {n,p,l:0,c:0,s:0,m:0,a:100,v:true}}
+function render(capas,destino){
+ let n=W*H*4,ptr=R.reservar(n),mem=new Uint8ClampedArray(R.memory.buffer,ptr,n*2);mem.fill(0,0,n);
+ for(let a of capas)if(a.v&&!a.oculta){if(a.foto){procesarFoto(a,mem,n);continue}mem.set(estilizar(a).getContext('2d').getImageData(0,0,W,H).data,n);R.componer(a.l*2.55,1+a.c/100,1+a.s/100,a.a/100,a.m)}
+ if(destino===ctx&&panelHist.open)histograma(grafHist,mem.subarray(0,n));
+ destino.putImageData(new ImageData(mem.slice(0,n),W,H),0,0);
+}
+function pintar(){render(L,ctx);refrescarEspacio();
+ undo.disabled=!atras.length;redo.disabled=!adelante.length;document.title=titulo+(dirty?' *':'')+' — IRUDI Studio';doc.textContent=titulo+(dirty?' *':'')+'　'+W+' × '+H+' px';
+}
+function ui(){
+ panelCapas();
+ modo.value=actual().m;for(let k in inputs){let r=inputs[k];r.value=actual()[k];r.previousSibling.textContent=r.value+'%'}pintar()
+}
+function recordar(etiqueta='Edición'){revision++;atras.push([L.slice(),i,W,H,sel,ultimo]);ultimo=etiqueta;if(atras.length>Math.min(25,24000000/(W*H)))atras.shift();adelante=[];dirty=true;listar()}
+function paso(a,b){if(!a.length||accion)return;revision++;editMask=false;b.push([L,i,W,H,sel,ultimo]);[L,i,W,H,sel,ultimo]=a.pop();listar();if(W!==out.width||H!==out.height){out.width=W;out.height=H;fit()}marcar(sel);dirty=true;ui()}
+function cambiar(o,full=true,etiqueta){if(actual().obj&&'p' in o&&!('obj' in o))return avisoObjeto();if(actual().foto&&["p","l","c","s","m","fx"].some(k=>k in o))return avisoFoto();if(actual().lock&&!("v" in o||"lock" in o||"n" in o))return aviso();recordar(etiqueta||({a:'Opacidad de capa',l:'Brillo',s:'Saturación',c:'Contraste',m:'Fusión',n:'Renombrar',v:'Visibilidad',p:'Editar píxeles'})[Object.keys(o)[0]]);L[i]={...actual(),...o};full?ui():pintar()}
+function add(a=plano('Capa '+(L.length+1))){if((L.length+1)*W*H>32000000)return alert('Límite de memoria de la versión 1.0');editMask=false;recordar('Añadir · '+a.n);i=L.push(a)-1;if(a.grupo)agrupar(a.grupo,false);ui()}
+function orden(d){if(L[i+d])moverFila(i,i+d)}
+function eliminar(){if(actual().lock)return aviso();if(L.length>1){recordar('Eliminar capa');L.splice(i,1);i=Math.min(i,L.length-1);ui()}}
+function vista(){Object.assign(out.style,{width:W*z+'px',height:H*z+'px',left:X+'px',top:Y+'px'});velo.style.cssText=out.style.cssText;por.textContent=Math.round(z*100)+' %';dibujarGuias();miniVista()}
+function fit(){z=Math.min(zona.clientWidth/(W+1),zona.clientHeight/(H+1))*.88;X=(zona.clientWidth-W*z)/2;Y=(zona.clientHeight-H*z)/2;vista()}
+function zoom(f){if(z*f>30||z*f<.01)return;X=X*f+zona.clientWidth*(1-f)/2;Y=Y*f+zona.clientHeight*(1-f)/2;z*=f;vista()}
+zona.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.9:1/.9)};window.onresize=fit;
+function iniciar(w,h,n,capas,guias=[],recuperado=null){crearFicha(n,guias,recuperado);nodos=[];W=out.width=w;H=out.height=h;titulo=n==='Sin título'&&contadorDoc>1?n+' '+contadorDoc:n;L=capas;i=L.length-1;atras=[];adelante=[];dirty=false;origen=null;editMask=false;plegados.clear();ultimo="Documento inicial";listar();marcar(null);fit();ui()}
+
+function valido(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&w*h<=10000000&&Math.max(w,h)<=10000}
+function nuevo(w,h,vacio=false){
+ if(!valido(w,h))return alert('Tamaño inválido. Máximo 10 megapíxeles.');crear.close();
+ W=w;H=h;let a=plano('Fondo'),g=a.p.getContext('2d');g.fillStyle='white';g.fillRect(0,0,W,H);iniciar(w,h,'Sin título',vacio?[plano('Capa 1')]:[a,plano('Capa 1')])
+}
+OPERACIONES
+CAPAS_JS
+FOTO_JS
+RETOQUE
+FILTROS_JS
+VECTOR_JS
+NATIVO_JS
+ENTORNO_JS
+UI_JS
+botones.b.click();nuevo(1600,1000);arranque();
+function posicion(e){let r=out.getBoundingClientRect();let x=(e.clientX-r.left)/z,y=(e.clientY-r.top)/z;return pref.iman&&!e.shiftKey&&'molcqpt'.includes(tool)?[atraer(x,'x'),atraer(y,'y')]:[x,y]}
+out.onpointerdown=e=>{
+ if(accion||e.button!==0)return;tol.blur();
+ let [x,y]=posicion(e);
+ if('besjurfgdv'.includes(tool)&&actual().lock)return aviso();
+ if(editMask&&actual().mask&&'sjurfgdv'.includes(tool)){estado.textContent='Pulsa Salir para editar los píxeles';return}
+ if(editMask&&actual().mask&&'be'.includes(tool)){inicioMask(e,x,y);return}
+ if(actual().foto&&'besjurfgdv'.includes(tool))return avisoFoto();
+ if(tool==='q'||tool==='p'){comenzarVector(e,x,y);return}
+ if(actual().obj&&'besjurfgd'.includes(tool))return avisoObjeto();
+ if('besjurfgd'.includes(tool)){iniciarRetoque(e,x,y);return}
+ if('molwc'.includes(tool)){empezar(e,x,y);return}
+ if(tool==='i'){color.value='#'+Array.from(ctx.getImageData(x,y,1,1).data.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('');return}
+ if(tool==='t'){editorObjeto(nuevoObjeto('Texto',x,y));return}
+ if(!actual().v&&tool!=='h')return alert('Activa la visibilidad de la capa');
+ out.setPointerCapture(e.pointerId);accion={x,y,X,Y,u:e.clientX,v:e.clientY,k:tool};
+ if(tool==='h')return;
+ recordar('Mover capa');let orig=actual().p,p=plano('').p,g=p.getContext('2d');L[i]={...actual(),p};Object.assign(accion,{orig,g,obj:actual().obj,anclas:anclas09(orig)});g.drawImage(orig,0,0);
+ out.onpointermove(e)
+}
+out.onpointermove=e=>{
+ let [x,y]=posicion(e),a=accion;estado.textContent=Math.floor(x)+', '+Math.floor(y);
+ if(!a)return;
+ if(a.vector){moverVector(a,x,y);return}
+ if(a.maskEdit){pintaMask(a,x,y);return}
+ if(a.retoque){continuar(a,x,y);return}
+ if(a.trazo){trazar(a,x,y);return}
+ if(a.k==='h'){X=a.X+e.clientX-a.u;Y=a.Y+e.clientY-a.v;vista();return}
+ let g=a.g;
+ if(a.anclas&&!e.shiftKey&&(x!==a.x||y!==a.y)){x=a.x+desplazar09(a.anclas,'x',x-a.x);y=a.y+desplazar09(a.anclas,'y',y-a.y)}
+ if(a.k==='v'&&a.obj){let obj={...a.obj,x:a.obj.x+x-a.x,y:a.obj.y+y-a.y};L[i]={...actual(),obj,p:dibujarObjeto(obj)}}else if(a.k==='v'){g.clearRect(0,0,W,H);g.drawImage(a.orig,Math.round(x-a.x),Math.round(y-a.y))}
+ pintar()
+}
+out.onlostpointercapture=out.onpointerup=out.onpointercancel=()=>{if(accion){if(accion.vector){let a=accion;accion=null;soltarVector(a);return}if(accion.trazo)terminar(accion);accion=null;ui()}};
+function descarga(blob,ext,nombreArchivo=titulo){if(escritorio)return grabar10(blob,ext,nombreArchivo);let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombreArchivo+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function guardar(){return proyecto10()}
+for(let f of [abrir,agregar])f.onchange=()=>{let file=f.files[0];f.value='';if(file)leerLocal(file,f)}
+async function leerLocal(file,f=abrir,recuperado=null){
+ let n=file.name.replace(/\.[^.]+$/,'');
+ try{
+ if(f===abrir&&file.name.toLowerCase().endsWith('.irudi')){
+ let {W:w,H:h,L:ll,guias}=JSON.parse(await file.text());
+ if(!valido(w,h)||!Array.isArray(ll)||!ll.length||ll.length*w*h>32000000)throw Error();
+ for(let a of ll){
+ if(typeof a.n!=='string'||!a.p.startsWith('data:image/png;base64,')||!['l','c','s','a','m'].every(k=>Number.isFinite(a[k])))throw Error();
+ let im=new Image();im.src=a.p;await im.decode();if(im.width!==w||im.height!==h)throw Error();let p=document.createElement('canvas');p.width=w;p.height=h;p.getContext('2d').drawImage(im,0,0);a.p=p;
+ if(a.mask){if(typeof a.mask!=='string'||!a.mask.startsWith('data:image/png;base64,'))throw Error();im.src=a.mask;await im.decode();if(im.width!==w||im.height!==h)throw Error();a.mask=lienzo(w,h);a.mask.getContext('2d').drawImage(im,0,0)}
+ if(a.obj){validarObjeto(a.obj);if(a.obj.tipo==='SVG')await cargarSVG(a.obj.svg)}
+ if(a.foto)a.foto=validarFoto(a.foto);
+ if(a.fx)a.fx=normalizar(a.fx);
+ if(typeof a.grupo!=='string')delete a.grupo;
+ }
+ iniciar(w,h,n,ll,guias,recuperado);return
+ }
+ let im=await createImageBitmap(file);
+ if(f===abrir){if(!valido(im.width,im.height))return alert('Máximo 10 megapíxeles y 10 000 px por lado');W=im.width;H=im.height}
+ let a=plano(n),r=Math.min(1,W/im.width,H/im.height);a.p.getContext('2d').drawImage(im,0,0,im.width*r,im.height*r);im.close();
+ if(f===abrir)iniciar(W,H,n,[a]);else add(a)
+ }catch{alert('Archivo incompatible o dañado')}
+}
+window.onkeydown=e=>{if(atajo(e))return;let k=e.key.toLowerCase();if(e.ctrlKey&&['z','y','s'].includes(k)){e.preventDefault();if(k==='s')guardar();else if(k==='y'||e.shiftKey)redo.click();else undo.click()}else if(!e.ctrlKey&&!e.altKey)botones[k]?.click()}
+window.onbeforeunload=e=>{if(dirty||fichas.some(t=>t!==activa&&t.dirty)){e.preventDefault();e.returnValue=''}}
+</script></html>

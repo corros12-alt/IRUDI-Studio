@@ -1,0 +1,32 @@
+IRUDI Studio 1.0 | Fuentes y compilación
+La interfaz lista para abrir en Chrome o Edge es IRUDI-Studio.html.
+El escritorio de Windows integra ese mismo código en una ventana Tauri 2.
+La carga del módulo Rust está incluida en el propio HTML.
+
+Con Rust estable, Python 3 y las herramientas de compilación de Visual Studio
+para escritorio C++ en Windows x64, desde la raíz IRUDI10:
+  rustup target add wasm32-unknown-unknown
+  cargo test
+  python generar.py
+  cd desktop
+  cargo build --locked --release
+El ejecutable estará en desktop/target/release/irudi-studio.exe.
+El instalador suministrado se creó por compilación cruzada para GNU x64
+desde Linux con MinGW, con estos comandos desde desktop:
+  rustup target add x86_64-pc-windows-gnu
+  cargo build --locked --release --target x86_64-pc-windows-gnu
+Copia target/x86_64-pc-windows-gnu/release/irudi-studio.exe a
+../release/IRUDI-Studio.exe y la biblioteca x64 WebView2Loader.dll de
+webview2-com-sys 0.39.1 a ../release. No cambies la arquitectura de la DLL.
+Con NSIS 3.11 compatible con amd64-unicode desde la raíz:
+  makensis instalar.nsi
+release contiene LEEME.txt y AVISOS.txt para el instalador. Si se cambian
+las dependencias, actualiza sus avisos de licencia.
+
+Estructura
+src/            Motor de composición, efectos y geometría (Rust/WASM).
+desktop/src/   Ventana Tauri, guardado, recuperación y apertura por argumento.
+nativo.js       Comunicación entre la interfaz y la aplicación de Windows.
+entorno.js      Pestañas, guías, preferencias y exportación.
+generar.py      Construye IRUDI-Studio.html y web/index.html.
+instalar.nsi    Instalación por usuario, accesos, asociación y desinstalación.
